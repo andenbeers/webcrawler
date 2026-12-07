@@ -10,63 +10,49 @@ public final class UrlNormalizer {
 
     private UrlNormalizer() { }
 
-    public static String resolve(String pageUrl, String href) {
-        if (pageUrl == null || href == null) {
-            return null;
-        }
+    public static String resolve(String pageUrl, String href) throws URISyntaxException {
         href = href.trim();
 
         if (href.isEmpty() || href.startsWith("#")) {
             return normalize(pageUrl);
         }
 
-        try {
-            URI base = new URI(pageUrl);
-            URI absolute = base.resolve(href);
-            return normalize(absolute.toString());
-        } catch (URISyntaxException | IllegalArgumentException e) {
-            return null;
-        }
+        URI base = new URI(pageUrl);
+        URI absolute = base.resolve(href);
+        return normalize(absolute.toString());
     }
 
-    public static String normalize(String url) {
+    public static String normalize(String url) throws URISyntaxException {
         return normalize(url, false);
     }
 
-    public static String normalize(String url, boolean keepQuery) {
-        if (url == null) {
+    public static String normalize(String url, boolean keepQuery) throws URISyntaxException {
+        URI u = new URI(url.trim());
+
+        String scheme = u.getScheme();
+        String host = u.getHost();
+        if (scheme == null || host == null) {
             return null;
         }
-        try {
-            URI u = new URI(url.trim());
-
-            String scheme = u.getScheme();
-            String host = u.getHost();
-            if (scheme == null || host == null) {
-                return null;
-            }
-            scheme = scheme.toLowerCase(Locale.ROOT);
-            if (!scheme.equals("http") && !scheme.equals("https")) {
-                return null;
-            }
-            host = host.toLowerCase(Locale.ROOT);
-
-            int port = u.getPort();
-            if ((scheme.equals("http") && port == 80) || (scheme.equals("https") && port == 443)) {
-                port = -1;
-            }
-
-            String path = cleanPath(u.getPath());
-            String query = keepQuery ? u.getQuery() : null;
-
-            return new URI(scheme, null, host, port, path, query, null).toString();
-        } catch (URISyntaxException | IllegalArgumentException e) {
+        scheme = scheme.toLowerCase(Locale.ROOT);
+        if (!scheme.equals("http") && !scheme.equals("https")) {
             return null;
         }
+        host = host.toLowerCase(Locale.ROOT);
+
+        int port = u.getPort();
+        if ((scheme.equals("http") && port == 80) || (scheme.equals("https") && port == 443)) {
+            port = -1;
+        }
+
+        String path = cleanPath(u.getPath());
+        String query = keepQuery ? u.getQuery() : null;
+
+        return new URI(scheme, null, host, port, path, query, null).toString();
     }
 
     static String cleanPath(String path) {
-        if (path == null || path.isEmpty()) {
+        if (path.isEmpty()) {
             return "/";
         }
         Deque<String> stack = new ArrayDeque<>();
@@ -96,17 +82,11 @@ public final class UrlNormalizer {
         return sb.toString();
     }
 
-    public static String hostOf(String url) {
-        try {
-            String host = new URI(url).getHost();
-            return host == null ? null : host.toLowerCase(Locale.ROOT);
-        } catch (URISyntaxException | NullPointerException e) {
-            return null;
-        }
+    public static String hostOf(String url) throws URISyntaxException {
+        return new URI(url).getHost().toLowerCase(Locale.ROOT);
     }
 
-    public static boolean sameHost(String a, String b) {
-        String hostA = hostOf(a);
-        return hostA != null && hostA.equals(hostOf(b));
+    public static boolean sameHost(String a, String b) throws URISyntaxException {
+        return hostOf(a).equals(hostOf(b));
     }
 }
