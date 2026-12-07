@@ -18,6 +18,8 @@ public final class Crawler {
     private final Fetcher fetcher;
     private final int maxDepth;
     private final int maxPages;
+    private final long delayMillis;
+    private long lastFetchNanos;
 
     private final Queue<String> frontier = new ArrayDeque<>();
     private final Map<String, RobotsRules> robots = new HashMap<>();
@@ -31,10 +33,12 @@ public final class Crawler {
     private final Map<String, List<String>> graph = new LinkedHashMap<>();
     private final Map<String, PageInfo> pages = new LinkedHashMap<>();
 
-    public Crawler(Fetcher fetcher, int maxDepth, int maxPages) {
+    public Crawler(Fetcher fetcher, int maxDepth, int maxPages, long delayMillis) {
         this.fetcher = fetcher;
         this.maxDepth = maxDepth;
         this.maxPages = maxPages;
+        this.delayMillis = delayMillis;
+        this.lastFetchNanos = System.nanoTime() - delayMillis * 1_000_000L;
     }
 
     public void crawl(List<String> seeds) throws IOException, InterruptedException, URISyntaxException {
@@ -51,7 +55,7 @@ public final class Crawler {
 
         while (!frontier.isEmpty()) {
             String url = frontier.poll();
-            FetchResult result = fetcher.fetch(url);
+            FetchResult result = politeFetch(url);
             if (!result.isSuccess()) {
                 failed.put(url, result.status());
                 continue;
@@ -71,8 +75,18 @@ public final class Crawler {
     private RobotsRules loadRobots(String url) throws IOException, InterruptedException, URISyntaxException {
         URI u = new URI(url);
         String robotsUrl = new URI(u.getScheme(), null, u.getHost(), u.getPort(), "/robots.txt", null, null).toString();
-        FetchResult result = fetcher.fetch(robotsUrl);
+        FetchResult result = politeFetch(robotsUrl);
         return new RobotsRules(result.isSuccess() ? result.body() : "");
+    }
+
+    private FetchResult politeFetch(String url) throws IOException, InterruptedException {
+        long elapsedMillis = (System.nanoTime() - lastFetchNanos) / 1_000_000L;
+        long waitMillis = delayMillis - elapsedMillis;
+        if (waitMillis > 0) {
+            Thread.sleep(waitMillis);
+        }
+        lastFetchNanos = System.nanoTime();
+        return fetcher.fetch(url);
     }
 
     private void visit(String link, int depth) throws URISyntaxException {
