@@ -1,11 +1,11 @@
 package io.github.andenbeers;
 
 import java.io.IOException;
+import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -20,7 +20,7 @@ public final class Crawler {
     private final int maxPages;
 
     private final Queue<String> frontier = new ArrayDeque<>();
-    private final Set<String> allowedHosts = new HashSet<>();
+    private final Map<String, RobotsRules> robots = new HashMap<>();
     private final Set<String> discovered = new LinkedHashSet<>();
     private final Set<String> queued = new LinkedHashSet<>();
     private final List<String> fetched = new ArrayList<>();
@@ -29,6 +29,7 @@ public final class Crawler {
     private final Map<String, Integer> duplicates = new LinkedHashMap<>();
     private final Map<String, Integer> depths = new HashMap<>();
     private final Map<String, List<String>> graph = new LinkedHashMap<>();
+    private final Map<String, PageInfo> pages = new LinkedHashMap<>();
 
     public Crawler(Fetcher fetcher, int maxDepth, int maxPages) {
         this.fetcher = fetcher;
@@ -39,7 +40,10 @@ public final class Crawler {
     public void crawl(List<String> seeds) throws IOException, InterruptedException, URISyntaxException {
         for (String seed : seeds) {
             String url = UrlNormalizer.normalize(seed);
-            allowedHosts.add(UrlNormalizer.hostOf(url));
+            String host = UrlNormalizer.hostOf(url);
+            if (!robots.containsKey(host)) {
+                robots.put(host, loadRobots(url));
+            }
             if (discovered.add(url)) {
                 enqueue(url, 0);
             }
@@ -53,6 +57,8 @@ public final class Crawler {
                 continue;
             }
             fetched.add(url);
+            pages.put(url, new PageInfo(url, depths.get(url), result.status(),
+                    PageParser.title(result.body()), PageParser.summary(result.body())));
 
             List<String> links = LinkExtractor.extract(result.body(), url);
             graph.put(url, links);
@@ -62,11 +68,21 @@ public final class Crawler {
         }
     }
 
+    private RobotsRules loadRobots(String url) throws IOException, InterruptedException, URISyntaxException {
+        URI u = new URI(url);
+        String robotsUrl = new URI(u.getScheme(), null, u.getHost(), u.getPort(), "/robots.txt", null, null).toString();
+        FetchResult result = fetcher.fetch(robotsUrl);
+        return new RobotsRules(result.isSuccess() ? result.body() : "");
+    }
+
     private void visit(String link, int depth) throws URISyntaxException {
+        String host = UrlNormalizer.hostOf(link);
         if (!discovered.add(link)) {
             duplicates.merge(link, 1, Integer::sum);
-        } else if (!allowedHosts.contains(UrlNormalizer.hostOf(link))) {
+        } else if (!robots.containsKey(host)) {
             skipped.put(link, "other domain");
+        } else if (!robots.get(host).allows(new URI(link).getPath())) {
+            skipped.put(link, "robots.txt");
         } else if (depth > maxDepth) {
             skipped.put(link, "depth limit");
         } else if (queued.size() >= maxPages) {
@@ -112,5 +128,9 @@ public final class Crawler {
 
     public Map<String, List<String>> graph() {
         return graph;
+    }
+
+    public Map<String, PageInfo> pages() {
+        return pages;
     }
 }
