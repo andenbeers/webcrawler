@@ -1,20 +1,19 @@
-# Fixture Site
+# Sample data: synthetic fixture site
 
-A small offline website for testing the crawler. Pretend every file lives at
-`http://fixture.test/` + its path here (so `products/item1.html` is
-`http://fixture.test/products/item1.html`). Your `FixtureFetcher` maps a URL's
-path to a file in this folder.
+A small made-up website for testing the crawler offline. Every file in this
+folder is served as `http://fixture.test/` + its path (so `products/item1.html`
+is `http://fixture.test/products/item1.html`). It contains no real or personal
+data. The expected output of a full crawl is in `../sample-report.txt`.
 
 Seed URL: `http://fixture.test/index.html`
 
-## Rules the FixtureFetcher should follow
+## How `FixtureFetcher` serves it
 
-- File exists: return status 200 and its contents.
-- File does not exist (e.g. `missing.html`): return status 404.
-- `redirect.html`: either return it as a normal page (it has a meta refresh and a
-  link to `about.html`), or have the FixtureFetcher pretend it is a
-  `301` to `http://fixture.test/about.html`. Pick one and document it.
-- Optional: make the FixtureFetcher throw for a made-up `timeout.html` to test timeouts.
+- File exists: status 200 and its contents.
+- File does not exist (for example `missing.html`): status 404.
+- `redirect.html` is a redirect-like page (meta refresh plus a link) served as a
+  normal 200. Real HTTP redirects are tested with a loopback server.
+- Any host other than `fixture.test` gets 404.
 
 ## What each page tests
 
@@ -59,9 +58,8 @@ robots.txt respected, no depth or page limit, redirect.html treated as a normal 
 Never fetched: `https://www.example.org/` (outside domain) and
 `/private/secret.html` (robots.txt). `mailto:`, `tel:` and `javascript:` links are skipped.
 
-If you **keep** query strings, `/products/item1.html?ref=list` becomes a separate
-URL at depth 2 (right after `item2.html`), even though it serves the same file.
-That is a good thing to mention in your Canonical URL Policy write-up.
+Query strings are dropped by the crawler. Keeping them would make
+`/products/item1.html?ref=list` a separate URL at depth 2.
 
 ### With limits
 

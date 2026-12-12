@@ -1,6 +1,5 @@
 package io.github.andenbeers;
 
-import java.net.URISyntaxException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Matcher;
@@ -14,8 +13,11 @@ public final class LinkExtractor {
             "<a\\b[^>]*?(?<![\\w-])href\\s*=\\s*(?:\"([^\"]*)\"|'([^']*)'|([^\\s>]+))",
             Pattern.CASE_INSENSITIVE);
 
-    public static List<String> extract(String html, String pageUrl) throws URISyntaxException {
+    public static List<String> extract(String html, String pageUrl) {
         List<String> links = new ArrayList<>();
+        if (html == null || pageUrl == null) {
+            return links;
+        }
 
         Matcher m = HREF.matcher(html);
         while (m.find()) {

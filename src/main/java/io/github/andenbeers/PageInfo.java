@@ -1,5 +1,7 @@
 package io.github.andenbeers;
 
+import java.util.Objects;
+
 public final class PageInfo {
 
     private final String url;
@@ -9,11 +11,14 @@ public final class PageInfo {
     private final String summary;
 
     public PageInfo(String url, int depth, int status, String title, String summary) {
-        this.url = url;
+        this.url = Objects.requireNonNull(url, "url");
+        if (depth < 0) {
+            throw new IllegalArgumentException("Depth cannot be negative: " + depth);
+        }
         this.depth = depth;
         this.status = status;
-        this.title = title;
-        this.summary = summary;
+        this.title = title == null ? "" : title;
+        this.summary = summary == null ? "" : summary;
     }
 
     public String url() {

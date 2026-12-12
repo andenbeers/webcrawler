@@ -1,5 +1,7 @@
 package io.github.andenbeers;
 
+import java.util.Objects;
+
 public final class FetchResult {
 
     private final String requestedUrl;
@@ -8,10 +10,13 @@ public final class FetchResult {
     private final String body;
 
     public FetchResult(String requestedUrl, String finalUrl, int status, String body) {
-        this.requestedUrl = requestedUrl;
-        this.finalUrl = finalUrl;
+        this.requestedUrl = Objects.requireNonNull(requestedUrl, "requestedUrl");
+        this.finalUrl = Objects.requireNonNull(finalUrl, "finalUrl");
+        if (status < 100 || status > 599) {
+            throw new IllegalArgumentException("Not an HTTP status: " + status);
+        }
         this.status = status;
-        this.body = body;
+        this.body = body == null ? "" : body;
     }
 
     public static FetchResult of(String url, int status, String body) {

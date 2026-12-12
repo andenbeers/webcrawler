@@ -1,0 +1,159 @@
+CRAWL REPORT
+
+SUMMARY
+discovered: 17
+queued: 15
+fetched: 14
+skipped: 2
+failed: 1
+duplicate links: 18 (7 distinct URLs)
+
+PAGES (in fetch order)
+
+1. http://fixture.test/index.html
+   depth: 0
+   status: 200
+   title: Fixture Home
+   summary: Welcome to the Fixture Site This is the seed page for the crawler tests. It links to every section o
+   links (8):
+     http://fixture.test/about.html
+     http://fixture.test/products/list.html
+     http://fixture.test/blog/post1.html
+     http://fixture.test/about.html
+     https://www.example.org/
+     http://fixture.test/missing.html
+     http://fixture.test/redirect.html
+     http://fixture.test/deep/level1.html
+
+2. http://fixture.test/about.html
+   depth: 1
+   status: 200
+   title: About Us
+   summary: About Us We are a small made-up company that exists only to test web crawlers. Team Alice, Bob, and 
+   links (4):
+     http://fixture.test/index.html
+     http://fixture.test/contact.html
+     http://fixture.test/about.html
+     http://fixture.test/index.html
+
+3. http://fixture.test/products/list.html
+   depth: 1
+   status: 200
+   title: Product List
+   summary: Products Relative-link and normalization tests live here. Item 1 (relative) Item 2 (dot-relative) Ho
+   links (5):
+     http://fixture.test/products/item1.html
+     http://fixture.test/products/item2.html
+     http://fixture.test/index.html
+     http://fixture.test/about.html
+     http://fixture.test/products/item1.html
+
+4. http://fixture.test/blog/post1.html
+   depth: 1
+   status: 200
+   title: First Post
+   summary: First Post This page is deliberately malformed: the title, h1 and paragraph tags are never closed, a
+   links (2):
+     http://fixture.test/blog/post2.html
+     http://fixture.test/about.html
+
+5. http://fixture.test/redirect.html
+   depth: 1
+   status: 200
+   title: Moved
+   summary: This page has moved to About .
+   links (1):
+     http://fixture.test/about.html
+
+6. http://fixture.test/deep/level1.html
+   depth: 1
+   status: 200
+   title: Level 1
+   summary: Depth 1 from the seed. Go deeper
+   links (1):
+     http://fixture.test/deep/level2.html
+
+7. http://fixture.test/contact.html
+   depth: 2
+   status: 200
+   title: Contact
+   summary: Contact Links on this page that are not web pages should be skipped, not crawled. Email us Call us F
+   links (1):
+     http://fixture.test/index.html
+
+8. http://fixture.test/products/item1.html
+   depth: 2
+   status: 200
+   title: Item 1
+   summary: Item 1 A very fine imaginary widget. Next item Back to list (cycle)
+   links (2):
+     http://fixture.test/products/item2.html
+     http://fixture.test/products/list.html
+
+9. http://fixture.test/products/item2.html
+   depth: 2
+   status: 200
+   title: Item 2
+   summary: Item 2 An even finer imaginary widget. Previous item (cycle) Staff only (disallowed by robots.txt)
+   links (2):
+     http://fixture.test/products/item1.html
+     http://fixture.test/private/secret.html
+
+10. http://fixture.test/blog/post2.html
+   depth: 2
+   status: 200
+   title: 
+   summary: Second Post This page has no title tag. Your report should handle a missing title gracefully. Previo
+   links (4):
+     http://fixture.test/blog/post1.html
+     http://fixture.test/blog/post2.html
+     http://fixture.test/blog/post2.html
+     http://fixture.test/blog/post2.html
+
+11. http://fixture.test/deep/level2.html
+   depth: 2
+   status: 200
+   title: Level 2
+   summary: Depth 2 from the seed. Go deeper
+   links (1):
+     http://fixture.test/deep/level3.html
+
+12. http://fixture.test/deep/level3.html
+   depth: 3
+   status: 200
+   title: Level 3
+   summary: Depth 3 from the seed. Go deeper
+   links (1):
+     http://fixture.test/deep/level4.html
+
+13. http://fixture.test/deep/level4.html
+   depth: 4
+   status: 200
+   title: Level 4
+   summary: Depth 4 from the seed. Go deeper
+   links (1):
+     http://fixture.test/deep/level5.html
+
+14. http://fixture.test/deep/level5.html
+   depth: 5
+   status: 200
+   title: Level 5
+   summary: Depth 5 from the seed. The bottom of the chain. Back to the top (cycle)
+   links (1):
+     http://fixture.test/index.html
+
+FAILED
+http://fixture.test/missing.html  status 404
+
+SKIPPED
+https://www.example.org/  reason: other domain
+http://fixture.test/private/secret.html  reason: robots.txt
+
+DUPLICATES
+http://fixture.test/about.html  seen again 5 times
+http://fixture.test/index.html  seen again 5 times
+http://fixture.test/products/item1.html  seen again 2 times
+http://fixture.test/products/item2.html  seen again 1 times
+http://fixture.test/products/list.html  seen again 1 times
+http://fixture.test/blog/post1.html  seen again 1 times
+http://fixture.test/blog/post2.html  seen again 3 times
